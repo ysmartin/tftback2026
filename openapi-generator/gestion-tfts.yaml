@@ -1,0 +1,30 @@
+apiPackage: es.upm.dit.isst.tftback.generated.gestiontfts.api
+modelPackage: es.upm.dit.isst.tftback.generated.gestiontfts.model
+invokerPackage: es.upm.dit.isst.tftback.generated.gestiontfts.invoker
+
+additionalProperties:
+  useSpringBoot3: true
+  useResponseEntity: true
+  requestMappingMode: api_interface
+  useTags: true
+  delegatePattern: true
+  interfaceOnly: false
+  useSpringController: false
+  annotationLibrary: none
+  openApiNullable: false
+  documentationProvider: none
+  useSwaggerUI: false
+
+importMappings:
+  Tft: es.upm.dit.isst.tftback.gestiontfts.domain.Tft
+  MemoriaTft: es.upm.dit.isst.tftback.gestiontfts.domain.MemoriaTft
+  ResolucionCoa: es.upm.dit.isst.tftback.gestiontfts.domain.ResolucionCoa
+  Problem: org.springframework.http.ProblemDetail
+  ProblemDetail: org.springframework.http.ProblemDetail
+
+schemaMappings:
+  Tft: es.upm.dit.isst.tftback.gestiontfts.domain.Tft
+  MemoriaTft: es.upm.dit.isst.tftback.gestiontfts.domain.MemoriaTft
+  ResolucionCoa: es.upm.dit.isst.tftback.gestiontfts.domain.ResolucionCoa
+  Problem: org.springframework.http.ProblemDetail
+  ProblemDetail: org.springframework.http.ProblemDetail

@@ -1,0 +1,429 @@
+openapi: 3.0.3
+info:
+  title: Gestión de Defensas (MVP)
+  version: "0.2.0"
+servers:
+  - url: /api-web-tft
+tags:
+  - name: SesionDefensa
+  - name: Defensa
+  - name: Acta
+
+paths:
+  /convocatorias/{convocatoriaId}/sesiones-defensa:
+    get:
+      tags: [SesionDefensa]
+      operationId: listarSesionesDefensa
+      summary: Lista sesiones de defensa de una convocatoria
+      parameters:
+        - $ref: "#/components/parameters/convocatoriaId"
+      responses:
+        "200":
+          description: Lista de sesiones
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/SesionDefensa" }
+              example:
+                - sesionId: 1
+                  fechaCelebracion: "2026-06-18"
+                - sesionId: 2
+                  fechaCelebracion: "2026-06-19"
+
+    post:
+      tags: [SesionDefensa]
+      operationId: programarSesionDefensa
+      summary: Programa una sesión de defensa (incluye tribunal; queda fijado)
+      description: >
+        El tribunal pertenece a la sesión y se nombra de una sola vez al crearla.
+        En el MVP no se permite modificar el tribunal tras la creación.
+      parameters:
+        - $ref: "#/components/parameters/convocatoriaId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              title: ProgramarSesionDefensaRequest
+              required: [fechaCelebracion, tribunal]
+              properties:
+                fechaCelebracion:
+                  type: string
+                  format: date
+                tribunal:
+                  $ref: "#/components/schemas/TribunalNombramiento"
+            examples:
+              simple:
+                summary: Sesión con tribunal
+                value:
+                  fechaCelebracion: "2026-06-18"
+                  tribunal:
+                    presidenteId: "prof-100"
+                    secretarioId: "prof-101"
+                    vocalId: "prof-102"
+                    suplenteId: "prof-103"
+              peculiar:
+                summary: Sesión en viernes (válida si el calendario lo permite)
+                value:
+                  fechaCelebracion: "2026-06-19"
+                  tribunal:
+                    presidenteId: "prof-210"
+                    secretarioId: "prof-211"
+                    vocalId: "prof-212"
+                    suplenteId: "prof-213"
+      responses:
+        "201":
+          description: Sesión creada
+          headers:
+            Location:
+              description: URI de la sesión creada
+              schema: { type: string }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SesionDefensa" }
+              example:
+                sesionId: 1
+                fechaCelebracion: "2026-06-18"
+                tribunal:
+                  presidenteId: "prof-100"
+                  secretarioId: "prof-101"
+                  vocalId: "prof-102"
+                  suplenteId: "prof-103"
+        "422":
+          description: Fecha o tribunal inválidos (invariante de dominio)
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+              example:
+                type: "https://example.org/problems/validation"
+                title: "Validación"
+                status: 422
+                detail: "fechaCelebracion no es válida según el calendario académico."
+
+  /convocatorias/{convocatoriaId}/sesiones-defensa/{sesionId}:
+    get:
+      tags: [SesionDefensa]
+      operationId: consultarSesionDefensa
+      summary: Consulta una sesión de defensa (incluye tribunal)
+      parameters:
+        - $ref: "#/components/parameters/convocatoriaId"
+        - $ref: "#/components/parameters/sesionId"
+      responses:
+        "200":
+          description: Sesión
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SesionDefensa" }
+        "404":
+          description: No encontrada
+
+  /convocatorias/{convocatoriaId}/sesiones-defensa/{sesionId}/defensas:
+    get:
+      tags: [Defensa]
+      operationId: listarDefensas
+      summary: Lista defensas de una sesión
+      parameters:
+        - $ref: "#/components/parameters/convocatoriaId"
+        - $ref: "#/components/parameters/sesionId"
+      responses:
+        "200":
+          description: Lista de defensas
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Defensa" }
+
+    post:
+      tags: [Defensa]
+      operationId: anadirDefensa
+      summary: Añade una defensa a una sesión
+      description: >
+        La defensa hereda el tribunal de su sesión (tribunal único por sesión).
+      parameters:
+        - $ref: "#/components/parameters/convocatoriaId"
+        - $ref: "#/components/parameters/sesionId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              title: AnadirDefensaRequest
+              required: [tftRef, horaPrevista]
+              properties:
+                tftRef:
+                  $ref: "#/components/schemas/TFTRef"
+                horaPrevista:
+                  type: string
+                  format: time
+            examples:
+              simple:
+                value:
+                  tftRef:
+                    alumnoId: "alu-001"
+                    planId: "plan-teleco-2020"
+                  horaPrevista: "10:00:00"
+              peculiar:
+                summary: Defensa a primera hora (siempre que la sesión lo permita)
+                value:
+                  tftRef:
+                    alumnoId: "alu-014"
+                    planId: "plan-teleco-2020"
+                  horaPrevista: "08:30:00"
+      responses:
+        "201":
+          description: Defensa creada
+          headers:
+            Location:
+              schema: { type: string }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Defensa" }
+        "409":
+          description: Conflicto (p.ej., el TFT ya está programado en esa sesión)
+
+  /convocatorias/{convocatoriaId}/sesiones-defensa/{sesionId}/defensas/{defensaId}:
+    get:
+      tags: [Defensa]
+      operationId: consultarDefensa
+      summary: Consulta una defensa
+      parameters:
+        - $ref: "#/components/parameters/convocatoriaId"
+        - $ref: "#/components/parameters/sesionId"
+        - $ref: "#/components/parameters/defensaId"
+      responses:
+        "200":
+          description: Defensa
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Defensa" }
+        "404":
+          description: No encontrada
+
+    patch:
+      tags: [Defensa]
+      operationId: reprogramarDefensa
+      summary: Reprograma la hora prevista de una defensa
+      parameters:
+        - $ref: "#/components/parameters/convocatoriaId"
+        - $ref: "#/components/parameters/sesionId"
+        - $ref: "#/components/parameters/defensaId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: string
+              format: time
+            example: "11:15:00"
+      responses:
+        "200":
+          description: Defensa actualizada
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Defensa" }
+        "409":
+          description: Conflicto de estado (p.ej., ya hay acta registrada)
+
+  /convocatorias/{convocatoriaId}/sesiones-defensa/{sesionId}/defensas/{defensaId}/acta:
+    get:
+      tags: [Acta]
+      operationId: consultarActa
+      summary: Consulta el acta de una defensa
+      parameters:
+        - $ref: "#/components/parameters/convocatoriaId"
+        - $ref: "#/components/parameters/sesionId"
+        - $ref: "#/components/parameters/defensaId"
+      responses:
+        "200":
+          description: Acta
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ActaDetalle" }
+        "404":
+          description: No encontrada
+
+    put:
+      tags: [Acta]
+      operationId: registrarActaProvisional
+      summary: Registra el acta provisional (nota y propuesta de MH si aplica)
+      parameters:
+        - $ref: "#/components/parameters/convocatoriaId"
+        - $ref: "#/components/parameters/sesionId"
+        - $ref: "#/components/parameters/defensaId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              title: RegistrarActaProvisionalRequest
+              required: [nota]
+              properties:
+                nota:
+                  type: number
+                  format: float
+                  minimum: 0
+                  maximum: 10
+                propuestaMH:
+                  $ref: "#/components/schemas/PropuestaMH"
+            examples:
+              simple:
+                value:
+                  nota: 7.5
+              peculiar:
+                summary: Nota alta con propuesta MH (válida si nota >= 9.0)
+                value:
+                  nota: 9.3
+                  propuestaMH:
+                    justificacion: "Excelente calidad técnica y defensa sobresaliente."
+      responses:
+        "200":
+          description: Acta registrada/actualizada
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ActaDetalle" }
+        "409":
+          description: Conflicto de estado (p.ej., acta ya definitiva)
+        "422":
+          description: Invariante violada (p.ej., MH con nota < 9.0)
+
+  /convocatorias/{convocatoriaId}/sesiones-defensa/{sesionId}/defensas/{defensaId}/acta/firmas/{profesorId}:
+    put:
+      tags: [Acta]
+      operationId: anadirFirmaActa
+      summary: Añade una firma al acta (idempotente)
+      description: >
+        Solo pueden firmar miembros del tribunal de la sesión.
+        Para elevar a definitiva se requieren 2 o 3 firmas.
+      parameters:
+        - $ref: "#/components/parameters/convocatoriaId"
+        - $ref: "#/components/parameters/sesionId"
+        - $ref: "#/components/parameters/defensaId"
+        - $ref: "#/components/parameters/profesorId"
+      responses:
+        "204":
+          description: Firma añadida (o ya existía)
+        "409":
+          description: Conflicto de estado (p.ej., acta definitiva)
+        "422":
+          description: Invariante violada (profesor fuera de tribunal o >3 firmas)
+
+  /convocatorias/{convocatoriaId}/sesiones-defensa/{sesionId}/defensas/{defensaId}/acta/definitiva:
+    put:
+      tags: [Acta]
+      operationId: elevarActaADefinitiva
+      summary: Eleva el acta a definitiva y dispara el envío a Actas (UPM)
+      parameters:
+        - $ref: "#/components/parameters/convocatoriaId"
+        - $ref: "#/components/parameters/sesionId"
+        - $ref: "#/components/parameters/defensaId"
+      responses:
+        "204":
+          description: Acta elevada a definitiva (idempotente si ya lo era)
+        "409":
+          description: Conflicto (p.ej., no hay firmas suficientes)
+        "422":
+          description: Reglas de dominio no satisfechas (p.ej., cupo MH)
+
+components:
+  parameters:
+    convocatoriaId:
+      name: convocatoriaId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+    sesionId:
+      name: sesionId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+    defensaId:
+      name: defensaId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+    profesorId:
+      name: profesorId
+      in: path
+      required: true
+      schema: { type: string }
+
+  schemas:
+    TribunalNombramiento:
+      type: object
+      required: [presidenteId, secretarioId, vocalId, suplenteId]
+      properties:
+        presidenteId: { type: string }
+        secretarioId: { type: string }
+        vocalId: { type: string }
+        suplenteId: { type: string }
+
+    SesionDefensa:
+      type: object
+      required: [sesionId, fechaCelebracion, tribunal]
+      properties:
+        sesionId:
+          type: integer
+          format: int64
+        fechaCelebracion: { type: string, format: date }
+        tribunal:
+          $ref: "#/components/schemas/TribunalNombramiento"
+
+    Defensa:
+      type: object
+      required: [defensaId, tftRef, horaPrevista, estado]
+      properties:
+        defensaId:
+          type: integer
+          format: int64
+        tftRef: { $ref: "#/components/schemas/TFTRef" }
+        horaPrevista: { type: string, format: time }
+        estado:
+          type: string
+          enum: [PROGRAMADA, ACTA_PROVISIONAL, DEFINITIVA]
+
+    ActaDetalle:
+      type: object
+      required: [nota, firmantes]
+      properties:
+        nota:
+          type: number
+          format: float
+          minimum: 0
+          maximum: 10
+        propuestaMH:
+          $ref: "#/components/schemas/PropuestaMH"
+        firmantes:
+          type: array
+          items: { type: string }
+          description: IDs de profesores que han firmado (2 o 3 cuando se eleva a definitiva)
+
+    PropuestaMH:
+      type: object
+      required: [justificacion]
+      properties:
+        justificacion:
+          type: string
+
+    TFTRef:
+      type: object
+      required: [alumnoId, planId]
+      properties:
+        alumnoId: { type: string }
+        planId: { type: string }
+
+    Problem:
+      $ref: "./common/problem-detail.yaml#/Problem"
+
+
+

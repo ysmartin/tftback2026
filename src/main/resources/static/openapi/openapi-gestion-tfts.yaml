@@ -1,0 +1,391 @@
+openapi: 3.0.3
+info:
+  title: Gestión de TFTs (MVP)
+  version: "0.2.0"
+servers:
+  - url: /api-web-tft
+tags:
+  - name: Tft
+  - name: Decision
+  - name: Memoria
+  - name: Solicitud
+
+paths:
+  /alumnos/{alumnoId}/planes-estudio/{planId}/tft:
+    get:
+      tags: [Tft]
+      operationId: consultarTft
+      summary: Consulta el TFT activo del alumno/a en el plan de estudios
+      parameters:
+        - $ref: "#/components/parameters/alumnoId"
+        - $ref: "#/components/parameters/planId"
+      responses:
+        "200":
+          description: TFT activo
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Tft" }
+              example:
+                alumnoId: "alu-001"
+                planId: "plan-teleco-2020"
+                tutorId: "prof-100"
+                estado: "COA_APROBADO"
+                idiomaMemoria: "es"
+                memoria:
+                  estado: "VIGENTE"
+                  uriDocumento: "urn:memoria:tmp:12345"
+                resoluciones:
+                  - tramite: "INSCRIPCION"
+                    decision: "APROBADA"
+                    motivo: ""
+                    fecha: "2026-03-01"
+        "404":
+          description: No existe TFT activo (todavía no se ha solicitado inscripción)
+
+    put:
+      tags: [Tft]
+      operationId: solicitarInscripcionTft
+      summary: Solicita la inscripción del TFT (crea el TFT activo si no existe)
+      description: >
+        MVP: el TFT se identifica por (alumnoId, planId). El endpoint es idempotente:
+        si ya existe un TFT activo, puede devolver 200 (sin cambios) o 409 según la política elegida.
+      parameters:
+        - $ref: "#/components/parameters/alumnoId"
+        - $ref: "#/components/parameters/planId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SolicitarInscripcionTftRequest"
+            examples:
+              simple:
+                value:
+                  tutorId: "prof-100"
+                  idiomaMemoria: "es"
+              peculiar:
+                summary: Idioma inglés
+                value:
+                  tutorId: "prof-200"
+                  idiomaMemoria: "en"
+      responses:
+        "201":
+          description: TFT creado (solicitud registrada)
+          headers:
+            Location:
+              schema: { type: string }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Tft" }
+        "200":
+          description: Ya existía TFT activo (sin cambios)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Tft" }
+        "409":
+          description: Ya existe un TFT activo distinto para el alumno y plan indicados
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "422":
+          description: Requisitos de inscripción no satisfechos (regla de dominio)
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+              example:
+                title: "Validación"
+                status: 422
+                detail: "El alumno no está matriculado de la asignatura TFT o no cumple requisitos académicos."
+
+  /alumnos/{alumnoId}/planes-estudio/{planId}/tft/decisiones/tutor:
+    put:
+      tags: [Decision]
+      operationId: registrarDecisionTutor
+      summary: Registra la decisión del tutor/a sobre la finalización del trabajo
+      parameters:
+        - $ref: "#/components/parameters/alumnoId"
+        - $ref: "#/components/parameters/planId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegistrarDecisionTutorRequest"
+            examples:
+              aceptar:
+                value:
+                  decision: "ACEPTAR"
+              denegar:
+                value:
+                  decision: "DENEGAR"
+                  motivo: "Falta incluir resultados experimentales y anexos."
+      responses:
+        "204":
+          description: Decisión registrada
+        "404":
+          description: No existe TFT activo
+        "409":
+          description: Conflicto de estado (p.ej., tutor ya había decidido)
+
+  /alumnos/{alumnoId}/planes-estudio/{planId}/tft/decisiones/coa-inscripcion:
+    put:
+      tags: [Decision]
+      operationId: registrarResolucionCoaInscripcion
+      summary: Registra la decisión COA sobre la inscripción
+      parameters:
+        - $ref: "#/components/parameters/alumnoId"
+        - $ref: "#/components/parameters/planId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegistrarResolucionCoaInscripcionRequest"
+            example:
+              decision: "APROBADA"
+              motivo: ""
+      responses:
+        "204":
+          description: Resolución registrada
+        "404":
+          description: No existe TFT activo
+        "409":
+          description: Conflicto de estado
+
+  /alumnos/{alumnoId}/planes-estudio/{planId}/tft/memoria:
+    put:
+      tags: [Memoria]
+      operationId: depositarMemoria
+      summary: "Deposita la memoria (MVP: referencia a documento)"
+      description: "MVP didáctico: el sistema recibe una referencia al documento (URI) y el idioma.
+        La publicación en biblioteca se orquesta en la capa de aplicación."
+      parameters:
+        - $ref: "#/components/parameters/alumnoId"
+        - $ref: "#/components/parameters/planId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DepositarMemoriaRequest"
+            examples:
+              simple:
+                value:
+                  uriDocumento: "urn:memoria:tmp:12345"
+                  idioma: "es"
+              peculiar:
+                summary: Documento ya publicado (referencia estable)
+                value:
+                  uriDocumento: "https://repositorio.upm.example/memorias/2026/alu-001.pdf"
+                  idioma: "es"
+      responses:
+        "204":
+          description: Memoria depositada
+        "404":
+          description: No existe TFT activo
+        "409":
+          description: Conflicto de estado (p.ej., aún no hay COA_APROBADO)
+
+    delete:
+      tags: [Memoria]
+      operationId: invalidarMemoria
+      summary: Invalida la memoria depositada
+      parameters:
+        - $ref: "#/components/parameters/alumnoId"
+        - $ref: "#/components/parameters/planId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InvalidarMemoriaRequest"
+            example:
+              motivo: "Denegación de defensa por la COA; se invalida la memoria."
+      responses:
+        "204":
+          description: Memoria invalidada
+        "404":
+          description: No existe TFT activo
+        "409":
+          description: Conflicto de estado
+
+  /alumnos/{alumnoId}/planes-estudio/{planId}/tft/solicitudes/defensa:
+    put:
+      tags: [Solicitud]
+      operationId: solicitarDefensa
+      summary: Solicita defensa (marca estado DEFENSA_SOLICITADA)
+      description: >
+        En el MVP no se pasa convocatoria: la solicitud se entiende para la convocatoria abierta.
+        La creación de la defensa se orquesta desde la capa de aplicación del BC Defensas.
+      parameters:
+        - $ref: "#/components/parameters/alumnoId"
+        - $ref: "#/components/parameters/planId"
+      responses:
+        "204":
+          description: Solicitud registrada
+        "404":
+          description: No existe TFT activo
+        "409":
+          description: Conflicto de estado (p.ej., no hay memoria depositada)
+
+  /alumnos/{alumnoId}/planes-estudio/{planId}/tft/decisiones/coa-defensa:
+    put:
+      tags: [Decision]
+      operationId: registrarResolucionCoaDefensa
+      summary: Registra la decisión COA sobre la defensa (y, si deniega, invalida memoria)
+      parameters:
+        - $ref: "#/components/parameters/alumnoId"
+        - $ref: "#/components/parameters/planId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegistrarResolucionCoaDefensaRequest"
+            examples:
+              aprobada:
+                value:
+                  decision: "APROBADA"
+                  motivo: ""
+              denegada:
+                summary: Denegación que invalida memoria (regla acordada)
+                value:
+                  decision: "DENEGADA"
+                  motivo: "La memoria no cumple requisitos formales; reintentar en próxima convocatoria."
+      responses:
+        "204":
+          description: Resolución registrada (y memoria invalidada si aplica)
+        "404":
+          description: No existe TFT activo
+        "409":
+          description: Conflicto de estado
+        "422":
+          description: Requisitos de defensa no satisfechos (si se valida aquí)
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+
+components:
+  parameters:
+    alumnoId:
+      name: alumnoId
+      in: path
+      required: true
+      schema: { type: string }
+    planId:
+      name: planId
+      in: path
+      required: true
+      schema: { type: string }
+
+  schemas:
+    Tft:
+      type: object
+      required: [alumnoId, planId, estado, tutorId, idiomaMemoria, resoluciones]
+      properties:
+        alumnoId: { type: string }
+        planId: { type: string }
+        tutorId: { type: string }
+        estado:
+          type: string
+          enum:
+            - SOLICITADO
+            - TUTOR_ACEPTADO
+            - TUTOR_DENEGADO
+            - COA_APROBADO
+            - COA_DENEGADO
+            - MEMORIA_DEPOSITADA
+            - DEFENSA_SOLICITADA
+        idiomaMemoria:
+          type: string
+          description: Etiqueta BCP 47
+        memoria:
+          $ref: "#/components/schemas/MemoriaTft"
+        resoluciones:
+          type: array
+          items: { $ref: "#/components/schemas/ResolucionCoa" }
+
+    MemoriaTft:
+      type: object
+      required: [estado, uriDocumento]
+      nullable: true
+      properties:
+        estado:
+          type: string
+          enum: [VIGENTE, INVALIDADA]
+        uriDocumento:
+          type: string
+
+    ResolucionCoa:
+      type: object
+      required: [tramite, decision, fecha]
+      properties:
+        tramite:
+          type: string
+          enum: [INSCRIPCION, DEFENSA]
+        decision:
+          type: string
+          enum: [APROBADA, DENEGADA]
+        motivo: { type: string }
+        fecha:
+          type: string
+          format: date
+
+    SolicitarInscripcionTftRequest:
+      type: object
+      required: [tutorId, idiomaMemoria]
+      properties:
+        tutorId: { type: string }
+        idiomaMemoria:
+          type: string
+          description: Etiqueta BCP 47 (wrapper de Locale)
+          example: "es"
+
+    RegistrarDecisionTutorRequest:
+      type: object
+      required: [decision]
+      properties:
+        decision:
+          type: string
+          enum: [ACEPTAR, DENEGAR]
+        motivo:
+          type: string
+          description: Requerido si decision=DENEGAR
+
+    RegistrarResolucionCoaInscripcionRequest:
+      type: object
+      required: [decision]
+      properties:
+        decision:
+          type: string
+          enum: [APROBADA, DENEGADA]
+        motivo: { type: string }
+
+    DepositarMemoriaRequest:
+      type: object
+      required: [uriDocumento]
+      properties:
+        uriDocumento:
+          type: string
+          description: URI interna o externa (p.ej. repositorio temporal)
+        idioma:
+          type: string
+          description: Etiqueta BCP 47
+
+    InvalidarMemoriaRequest:
+      type: object
+      required: [motivo]
+      properties:
+        motivo: { type: string }
+
+    RegistrarResolucionCoaDefensaRequest:
+      type: object
+      required: [decision]
+      properties:
+        decision:
+          type: string
+          enum: [APROBADA, DENEGADA]
+        motivo: { type: string }
+
+    Problem:
+      $ref: "./common/problem-detail.yaml#/Problem"

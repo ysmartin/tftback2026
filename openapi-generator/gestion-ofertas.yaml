@@ -1,0 +1,27 @@
+apiPackage: es.upm.dit.isst.tftback.generated.gestionofertas.api
+modelPackage: es.upm.dit.isst.tftback.generated.gestionofertas.model
+invokerPackage: es.upm.dit.isst.tftback.generated.gestionofertas.invoker
+
+additionalProperties:
+  useSpringBoot3: true
+  useResponseEntity: true
+  requestMappingMode: api_interface
+  useTags: true
+  delegatePattern: true
+  interfaceOnly: false
+  useSpringController: false
+  annotationLibrary: none
+  openApiNullable: false
+  documentationProvider: none
+  useSwaggerUI: false
+  useOneOfInterfaces: false
+
+importMappings:
+  Oferta: es.upm.dit.isst.tftback.gestionofertas.domain.OfertaTft
+  Problem: org.springframework.http.ProblemDetail
+  ProblemDetail: org.springframework.http.ProblemDetail
+
+schemaMappings:
+  Oferta: es.upm.dit.isst.tftback.gestionofertas.domain.OfertaTft
+  Problem: org.springframework.http.ProblemDetail
+  ProblemDetail: org.springframework.http.ProblemDetail

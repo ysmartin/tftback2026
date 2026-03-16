@@ -28,6 +28,8 @@
 	</scm>
 	<properties>
 		<java.version>17</java.version>
+		<openapi.generator.version>7.20.0</openapi.generator.version>
+		<springdoc.version>2.2.0</springdoc.version>
 	</properties>
 	<dependencies>
 		<dependency>
@@ -45,6 +47,16 @@
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-web</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.projectlombok</groupId>
+			<artifactId>lombok</artifactId>
+			<optional>true</optional>
+		</dependency>
+		<dependency>
+			<groupId>org.springdoc</groupId>
+			<artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+			<version>${springdoc.version}</version>
 		</dependency>
 
 		<dependency>
@@ -67,6 +79,85 @@
 
 	<build>
 		<plugins>
+			<plugin>
+				<groupId>org.openapitools</groupId>
+				<artifactId>openapi-generator-maven-plugin</artifactId>
+				<version>${openapi.generator.version}</version>
+				<configuration>
+					<generatorName>spring</generatorName>
+					<addCompileSourceRoot>false</addCompileSourceRoot>
+					<cleanupOutput>true</cleanupOutput>
+					<skipIfSpecIsUnchanged>true</skipIfSpecIsUnchanged>
+					<generateApis>true</generateApis>
+					<generateModels>true</generateModels>
+					<generateSupportingFiles>true</generateSupportingFiles>
+					<generateApiDocumentation>false</generateApiDocumentation>
+					<generateApiTests>false</generateApiTests>
+					<generateModelDocumentation>false</generateModelDocumentation>
+					<generateModelTests>false</generateModelTests>
+				</configuration>
+				<executions>
+					<execution>
+						<id>generate-gestion-defensas-api</id>
+						<phase>generate-sources</phase>
+						<goals>
+							<goal>generate</goal>
+						</goals>
+						<configuration>
+							<inputSpec>${project.basedir}/src/main/resources/static/openapi/openapi-gestion-defensas.yaml</inputSpec>
+							<output>${project.build.directory}/generated-sources/openapi/gestion-defensas</output>
+							<configurationFile>${project.basedir}/openapi-generator/gestion-defensas.yaml</configurationFile>
+							<supportingFilesToGenerate>ApiUtil.java</supportingFilesToGenerate>
+						</configuration>
+					</execution>
+					<execution>
+						<id>generate-gestion-ofertas-api</id>
+						<phase>generate-sources</phase>
+						<goals>
+							<goal>generate</goal>
+						</goals>
+						<configuration>
+							<inputSpec>${project.basedir}/src/main/resources/static/openapi/openapi-gestion-ofertas.yaml</inputSpec>
+							<output>${project.build.directory}/generated-sources/openapi/gestion-ofertas</output>
+							<configurationFile>${project.basedir}/openapi-generator/gestion-ofertas.yaml</configurationFile>
+							<supportingFilesToGenerate>ApiUtil.java</supportingFilesToGenerate>
+						</configuration>
+					</execution>
+					<execution>
+						<id>generate-gestion-tfts-api</id>
+						<phase>generate-sources</phase>
+						<goals>
+							<goal>generate</goal>
+						</goals>
+						<configuration>
+							<inputSpec>${project.basedir}/src/main/resources/static/openapi/openapi-gestion-tfts.yaml</inputSpec>
+							<output>${project.build.directory}/generated-sources/openapi/gestion-tfts</output>
+							<configurationFile>${project.basedir}/openapi-generator/gestion-tfts.yaml</configurationFile>
+							<supportingFilesToGenerate>ApiUtil.java</supportingFilesToGenerate>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+			<plugin>
+				<groupId>org.codehaus.mojo</groupId>
+				<artifactId>build-helper-maven-plugin</artifactId>
+				<executions>
+					<execution>
+						<id>add-generated-gestion-defensas-sources</id>
+						<phase>generate-sources</phase>
+						<goals>
+							<goal>add-source</goal>
+						</goals>
+						<configuration>
+							<sources>
+								<source>${project.build.directory}/generated-sources/openapi/gestion-defensas/src/main/java</source>
+								<source>${project.build.directory}/generated-sources/openapi/gestion-ofertas/src/main/java</source>
+								<source>${project.build.directory}/generated-sources/openapi/gestion-tfts/src/main/java</source>
+							</sources>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
 			<plugin>
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>

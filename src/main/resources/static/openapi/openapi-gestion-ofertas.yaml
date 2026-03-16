@@ -1,0 +1,204 @@
+openapi: 3.0.3
+info:
+  title: Gestión de Ofertas (MVP)
+  version: "0.2.0"
+servers:
+  - url: /api-web-tft
+tags:
+  - name: Oferta
+
+paths:
+  /ofertas:
+    get:
+      tags: [Oferta]
+      operationId: listarOfertas
+      summary: Lista ofertas (filtros opcionales)
+      parameters:
+        - name: planId
+          in: query
+          schema: { type: string }
+        - name: tipo
+          in: query
+          schema:
+            type: string
+            enum: [PROFESOR, ALUMNO]
+      responses:
+        "200":
+          description: Lista de ofertas
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Oferta" }
+
+    post:
+      tags: [Oferta]
+      operationId: publicarOferta
+      summary: Publica una oferta (profesor o alumno)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PublicarOfertaRequest"
+            examples:
+              prof_simple:
+                value:
+                  tipo: "PROFESOR"
+                  planId: "plan-teleco-2020"
+                  publicadoPorId: "prof-100"
+                  titulo: "Optimización de redes 5G"
+                  tema: "Telecomunicaciones"
+                  objetivos: "Evaluar estrategias de balanceo de carga."
+              alu_peculiar:
+                summary: Oferta de alumno con disponibilidad y CV breve
+                value:
+                  tipo: "ALUMNO"
+                  planId: "plan-teleco-2020"
+                  publicadoPorId: "alu-001"
+                  titulo: "Aplicación web para gestión de prácticas"
+                  resumen: "Busco un TFT orientado a desarrollo web full-stack."
+                  disponibilidad: "Tardes"
+                  breveCV: "Experiencia con React y Spring Boot (proyectos de clase)."
+      responses:
+        "201":
+          description: Oferta publicada
+          headers:
+            Location:
+              schema: { type: string }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Oferta" }
+        "422":
+          description: Validación (p.ej., campos obligatorios)
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+
+  /ofertas/{ofertaId}:
+    get:
+      tags: [Oferta]
+      operationId: consultarOferta
+      summary: Consulta una oferta
+      parameters:
+        - $ref: "#/components/parameters/ofertaId"
+      responses:
+        "200":
+          description: Oferta
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Oferta" }
+        "404":
+          description: No encontrada
+
+    patch:
+      tags: [Oferta]
+      operationId: editarOferta
+      summary: Edita parcialmente una oferta
+      parameters:
+        - $ref: "#/components/parameters/ofertaId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EditarOfertaRequest"
+            example:
+              titulo: "Optimización de redes 5G (actualizado)"
+              objetivos: "Comparar heurísticas y medir latencia."
+      responses:
+        "200":
+          description: Oferta actualizada
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Oferta" }
+        "404":
+          description: No encontrada
+        "409":
+          description: Conflicto (p.ej., oferta retirada no editable)
+        "422":
+          description: Edición incompatible con el subtipo de oferta
+
+    delete:
+      tags: [Oferta]
+      operationId: retirarOferta
+      summary: Retira una oferta (idempotente)
+      parameters:
+        - $ref: "#/components/parameters/ofertaId"
+      responses:
+        "204":
+          description: Oferta retirada (o ya lo estaba)
+        "404":
+          description: No encontrada
+
+components:
+  parameters:
+    ofertaId:
+      name: ofertaId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+
+  schemas:
+    Oferta:
+      type: object
+      required: [ofertaId, tipo, planId, publicadoPorId, titulo, estado]
+      properties:
+        ofertaId:
+          type: integer
+          format: int64
+        tipo:
+          type: string
+          enum: [PROFESOR, ALUMNO]
+        planId: { type: string }
+        publicadoPorId: { type: string }
+        titulo: { type: string }
+        estado:
+          type: string
+          enum: [PUBLICADA, RETIRADA]
+        tema: { type: string }
+        objetivos: { type: string }
+        resumen: { type: string }
+        disponibilidad: { type: string }
+        breveCV: { type: string }
+
+    PublicarOfertaRequest:
+      type: object
+      required: [tipo, planId, publicadoPorId, titulo]
+      properties:
+        tipo:
+          type: string
+          enum: [PROFESOR, ALUMNO]
+        planId: { type: string }
+        publicadoPorId: { type: string }
+        titulo: { type: string }
+        tema:
+          type: string
+          description: Solo aplica cuando tipo=PROFESOR
+        objetivos:
+          type: string
+          description: Solo aplica cuando tipo=PROFESOR
+        resumen:
+          type: string
+          description: Solo aplica cuando tipo=ALUMNO
+        disponibilidad:
+          type: string
+          description: Solo aplica cuando tipo=ALUMNO
+        breveCV:
+          type: string
+          description: Solo aplica cuando tipo=ALUMNO
+
+    EditarOfertaRequest:
+      type: object
+      properties:
+        titulo: { type: string }
+        tema: { type: string }
+        objetivos: { type: string }
+        resumen: { type: string }
+        disponibilidad: { type: string }
+        breveCV: { type: string }
+
+    Problem:
+      $ref: "./common/problem-detail.yaml#/Problem"

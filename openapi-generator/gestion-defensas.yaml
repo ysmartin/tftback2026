@@ -1,0 +1,40 @@
+apiPackage: es.upm.dit.isst.tftback.generated.gestiondefensas.api
+modelPackage: es.upm.dit.isst.tftback.generated.gestiondefensas.model
+invokerPackage: es.upm.dit.isst.tftback.generated.gestiondefensas.invoker
+
+additionalProperties:
+  useSpringBoot3: true
+  useResponseEntity: true
+  requestMappingMode: api_interface
+  useTags: true
+  delegatePattern: true
+  interfaceOnly: false
+  useSpringController: false
+  annotationLibrary: none
+  openApiNullable: false
+  documentationProvider: none
+  useSwaggerUI: false
+
+importMappings:
+  TFTRef: es.upm.dit.isst.tftback.gestiondefensas.domain.TftRef
+  TribunalNombramiento: es.upm.dit.isst.tftback.gestiondefensas.domain.Tribunal
+  Defensa: es.upm.dit.isst.tftback.gestiondefensas.domain.Defensa
+  SesionDefensa: es.upm.dit.isst.tftback.gestiondefensas.domain.SesionDefensa
+  ActaDetalle: es.upm.dit.isst.tftback.gestiondefensas.domain.Acta
+  PropuestaMH: es.upm.dit.isst.tftback.gestiondefensas.domain.PropuestaMh
+  Problem: org.springframework.http.ProblemDetail
+  ProblemDetail: org.springframework.http.ProblemDetail
+  LocalTime: java.time.LocalTime
+
+schemaMappings:
+  TFTRef: es.upm.dit.isst.tftback.gestiondefensas.domain.TftRef
+  TribunalNombramiento: es.upm.dit.isst.tftback.gestiondefensas.domain.Tribunal
+  Defensa: es.upm.dit.isst.tftback.gestiondefensas.domain.Defensa
+  SesionDefensa: es.upm.dit.isst.tftback.gestiondefensas.domain.SesionDefensa
+  ActaDetalle: es.upm.dit.isst.tftback.gestiondefensas.domain.Acta
+  PropuestaMH: es.upm.dit.isst.tftback.gestiondefensas.domain.PropuestaMh
+  Problem: org.springframework.http.ProblemDetail
+  ProblemDetail: org.springframework.http.ProblemDetail
+
+typeMappings:
+  time: LocalTime
