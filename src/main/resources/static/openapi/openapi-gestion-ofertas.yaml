@@ -45,8 +45,8 @@ paths:
               prof_simple:
                 value:
                   tipo: "PROFESOR"
-                  planId: "plan-teleco-2020"
-                  publicadoPorId: "prof-100"
+                  planId: "GITST"
+                  publicadoPorId: "samuel@upm.es"
                   titulo: "Optimización de redes 5G"
                   tema: "Telecomunicaciones"
                   objetivos: "Evaluar estrategias de balanceo de carga."
@@ -54,8 +54,8 @@ paths:
                 summary: Oferta de alumno con disponibilidad y CV breve
                 value:
                   tipo: "ALUMNO"
-                  planId: "plan-teleco-2020"
-                  publicadoPorId: "alu-001"
+                  planId: "MUIT"
+                  publicadoPorId: "juancarlos@alumnos.upm.es"
                   titulo: "Aplicación web para gestión de prácticas"
                   resumen: "Busco un TFT orientado a desarrollo web full-stack."
                   disponibilidad: "Tardes"

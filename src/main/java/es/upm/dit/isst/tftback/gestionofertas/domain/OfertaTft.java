@@ -53,10 +53,6 @@ public abstract class OfertaTft {
         titulo = nuevoTitulo;
     }
 
-    protected void setTitulo(String titulo) {
-        this.titulo = titulo;
-    }
-
     protected void ensureEditable() {
         if (estado == EstadoOferta.RETIRADA) {
             throw new InvalidStateTransition("Una oferta retirada no puede editarse.");

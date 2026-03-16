@@ -60,19 +60,19 @@ paths:
                 value:
                   fechaCelebracion: "2026-06-18"
                   tribunal:
-                    presidenteId: "prof-100"
-                    secretarioId: "prof-101"
-                    vocalId: "prof-102"
-                    suplenteId: "prof-103"
+                    presidenteId: "samuel@upm.es"
+                    secretarioId: "juancarlos@upm.es"
+                    vocalId: "maria@upm.es"
+                    suplenteId: "ana@upm.es"
               peculiar:
                 summary: Sesión en viernes (válida si el calendario lo permite)
                 value:
                   fechaCelebracion: "2026-06-19"
                   tribunal:
-                    presidenteId: "prof-210"
-                    secretarioId: "prof-211"
-                    vocalId: "prof-212"
-                    suplenteId: "prof-213"
+                    presidenteId: "laura@upm.es"
+                    secretarioId: "pedro@upm.es"
+                    vocalId: "elena@upm.es"
+                    suplenteId: "carlos@upm.es"
       responses:
         "201":
           description: Sesión creada
@@ -87,10 +87,10 @@ paths:
                 sesionId: 1
                 fechaCelebracion: "2026-06-18"
                 tribunal:
-                  presidenteId: "prof-100"
-                  secretarioId: "prof-101"
-                  vocalId: "prof-102"
-                  suplenteId: "prof-103"
+                  presidenteId: "samuel@upm.es"
+                  secretarioId: "juancarlos@upm.es"
+                  vocalId: "maria@upm.es"
+                  suplenteId: "ana@upm.es"
         "422":
           description: Fecha o tribunal inválidos (invariante de dominio)
           content:
@@ -163,15 +163,15 @@ paths:
               simple:
                 value:
                   tftRef:
-                    alumnoId: "alu-001"
-                    planId: "plan-teleco-2020"
+                    alumnoId: "samuel@alumnos.upm.es"
+                    planId: "GITST"
                   horaPrevista: "10:00:00"
               peculiar:
                 summary: Defensa a primera hora (siempre que la sesión lo permita)
                 value:
                   tftRef:
-                    alumnoId: "alu-014"
-                    planId: "plan-teleco-2020"
+                    alumnoId: "juancarlos@alumnos.upm.es"
+                    planId: "MUIT"
                   horaPrevista: "08:30:00"
       responses:
         "201":

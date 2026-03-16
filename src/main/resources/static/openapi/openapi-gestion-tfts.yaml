@@ -26,14 +26,14 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Tft" }
               example:
-                alumnoId: "alu-001"
-                planId: "plan-teleco-2020"
-                tutorId: "prof-100"
+                alumnoId: "samuel@alumnos.upm.es"
+                planId: "GITST"
+                tutorId: "samuel@upm.es"
                 estado: "COA_APROBADO"
                 idiomaMemoria: "es"
                 memoria:
                   estado: "VIGENTE"
-                  uriDocumento: "urn:memoria:tmp:12345"
+                  uriDocumento: "urn:memoria:tmp:samuel-tft"
                 resoluciones:
                   - tramite: "INSCRIPCION"
                     decision: "APROBADA"
@@ -61,12 +61,12 @@ paths:
             examples:
               simple:
                 value:
-                  tutorId: "prof-100"
+                  tutorId: "samuel@upm.es"
                   idiomaMemoria: "es"
               peculiar:
                 summary: Idioma inglés
                 value:
-                  tutorId: "prof-200"
+                  tutorId: "juancarlos@upm.es"
                   idiomaMemoria: "en"
       responses:
         "201":
@@ -176,7 +176,7 @@ paths:
               peculiar:
                 summary: Documento ya publicado (referencia estable)
                 value:
-                  uriDocumento: "https://repositorio.upm.example/memorias/2026/alu-001.pdf"
+                  uriDocumento: "https://repositorio.upm.example/memorias/2026/samuel-tft.pdf"
                   idioma: "es"
       responses:
         "204":
