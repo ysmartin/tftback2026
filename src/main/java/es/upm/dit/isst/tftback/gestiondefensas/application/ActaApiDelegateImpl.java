@@ -30,9 +30,7 @@ public class ActaApiDelegateImpl implements ActaApiDelegate {
     public ResponseEntity<Void> anadirFirmaActa(Long convocatoriaId, Long sesionId, Long defensaId, String profesorId) {
         SesionDefensa sesionDefensa = support.requireSesion(convocatoriaId, sesionId);
         Defensa defensa = support.requireDefensa(sesionDefensa, defensaId);
-        defensa.firmarActa(
-                RequestValidations.requireText(profesorId, "El profesor firmante es obligatorio."),
-                sesionDefensa.getTribunal());
+        defensa.firmarActa(profesorId, sesionDefensa.getTribunal());
         sesionDefensaRepository.save(sesionDefensa);
         return ResponseEntity.noContent().build();
     }
@@ -63,13 +61,10 @@ public class ActaApiDelegateImpl implements ActaApiDelegate {
             Long sesionId,
             Long defensaId,
             RegistrarActaProvisionalRequest registrarActaProvisionalRequest) {
-        RequestValidations.requireNonNull(registrarActaProvisionalRequest, "El acta provisional es obligatoria.");
         SesionDefensa sesionDefensa = support.requireSesion(convocatoriaId, sesionId);
         Defensa defensa = support.requireDefensa(sesionDefensa, defensaId);
         defensa.registrarActaProvisional(
-                RequestValidations.requireNonNull(
-                        registrarActaProvisionalRequest.getNota(),
-                        "La nota es obligatoria."),
+                registrarActaProvisionalRequest.getNota(),
                 registrarActaProvisionalRequest.getPropuestaMH() == null
                         ? null
                         : registrarActaProvisionalRequest.getPropuestaMH().getJustificacion());

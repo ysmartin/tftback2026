@@ -33,13 +33,10 @@ public class DecisionApiDelegateImpl implements DecisionApiDelegate {
             String alumnoId,
             String planId,
             RegistrarDecisionTutorRequest registrarDecisionTutorRequest) {
-        RequestValidations.requireNonNull(registrarDecisionTutorRequest, "La decision del tutor es obligatoria.");
         Tft tft = support.requireTft(alumnoId, planId);
         switch (registrarDecisionTutorRequest.getDecision()) {
             case ACEPTAR -> tft.tutorAceptar();
-            case DENEGAR -> tft.tutorDenegar(RequestValidations.requireText(
-                    registrarDecisionTutorRequest.getMotivo(),
-                    "El motivo es obligatorio cuando el tutor deniega."));
+                        case DENEGAR -> tft.tutorDenegar(registrarDecisionTutorRequest.getMotivo());
         }
         tftRepository.save(tft);
         return ResponseEntity.noContent().build();
@@ -50,9 +47,6 @@ public class DecisionApiDelegateImpl implements DecisionApiDelegate {
             String alumnoId,
             String planId,
             RegistrarResolucionCoaDefensaRequest registrarResolucionCoaDefensaRequest) {
-        RequestValidations.requireNonNull(
-                registrarResolucionCoaDefensaRequest,
-                "La resolucion de defensa es obligatoria.");
         Tft tft = support.requireTft(alumnoId, planId);
         tft.registrarResolucionCoaDefensa(
                 DecisionCoa.valueOf(registrarResolucionCoaDefensaRequest.getDecision().getValue()),
@@ -70,9 +64,6 @@ public class DecisionApiDelegateImpl implements DecisionApiDelegate {
             String alumnoId,
             String planId,
             RegistrarResolucionCoaInscripcionRequest registrarResolucionCoaInscripcionRequest) {
-        RequestValidations.requireNonNull(
-                registrarResolucionCoaInscripcionRequest,
-                "La resolucion de inscripcion es obligatoria.");
         Tft tft = support.requireTft(alumnoId, planId);
         tft.registrarResolucionCoaInscripcion(
                 DecisionCoa.valueOf(registrarResolucionCoaInscripcionRequest.getDecision().getValue()),

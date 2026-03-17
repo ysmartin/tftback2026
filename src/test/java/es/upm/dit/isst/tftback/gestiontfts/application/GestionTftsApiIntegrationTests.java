@@ -183,4 +183,40 @@ class GestionTftsApiIntegrationTests {
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.status").value(422));
     }
+
+                @Test
+                void decisionDenegarConMotivoVacioDa400YSinMotivoDa422() throws Exception {
+                                mockMvc.perform(put("/api-web-tft/alumnos/al-5/planes-estudio/plan-5/tft")
+                                                                                                .contentType(MediaType.APPLICATION_JSON)
+                                                                                                .content("""
+                                                                                                                                {
+                                                                                                                                        "tutorId": "prof-5",
+                                                                                                                                        "idiomaMemoria": "es"
+                                                                                                                                }
+                                                                                                                                """))
+                                                                .andExpect(status().isCreated());
+
+                                mockMvc.perform(put("/api-web-tft/alumnos/al-5/planes-estudio/plan-5/tft/decisiones/tutor")
+                                                                                                .contentType(MediaType.APPLICATION_JSON)
+                                                                                                .content("""
+                                                                                                                                {
+                                                                                                                                        "decision": "DENEGAR",
+                                                                                                                                        "motivo": ""
+                                                                                                                                }
+                                                                                                                                """))
+                                                                .andExpect(status().isBadRequest())
+                                                                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                                                                .andExpect(jsonPath("$.status").value(400));
+
+                                mockMvc.perform(put("/api-web-tft/alumnos/al-5/planes-estudio/plan-5/tft/decisiones/tutor")
+                                                                                                .contentType(MediaType.APPLICATION_JSON)
+                                                                                                .content("""
+                                                                                                                                {
+                                                                                                                                        "decision": "DENEGAR"
+                                                                                                                                }
+                                                                                                                                """))
+                                                                .andExpect(status().isUnprocessableEntity())
+                                                                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                                                                .andExpect(jsonPath("$.status").value(422));
+                }
 }

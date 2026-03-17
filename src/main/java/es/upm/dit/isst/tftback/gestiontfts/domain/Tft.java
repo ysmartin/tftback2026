@@ -69,6 +69,9 @@ public class Tft {
 
     public void tutorDenegar(@NotBlank String motivo) {
         requireEstado(EstadoTft.SOLICITADO, "Solo puede denegarse un TFT solicitado.");
+        if (motivo == null || motivo.isBlank()) {
+            throw new DomainRuleViolation("El motivo es obligatorio cuando el tutor deniega.");
+        }
         estado = EstadoTft.TUTOR_DENEGADO;
     }
 

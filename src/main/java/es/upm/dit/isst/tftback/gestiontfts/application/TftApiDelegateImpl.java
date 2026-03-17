@@ -41,7 +41,6 @@ public class TftApiDelegateImpl implements TftApiDelegate {
             String alumnoId,
             String planId,
             SolicitarInscripcionTftRequest solicitarInscripcionTftRequest) {
-        RequestValidations.requireNonNull(solicitarInscripcionTftRequest, "La solicitud es obligatoria.");
         Idioma idioma = support.idioma(solicitarInscripcionTftRequest.getIdiomaMemoria());
         TftId id = support.tftId(alumnoId, planId);
 
@@ -57,9 +56,7 @@ public class TftApiDelegateImpl implements TftApiDelegate {
 
         Tft created = Tft.solicitarInscripcion(
                 id,
-                RequestValidations.requireText(
-                        solicitarInscripcionTftRequest.getTutorId(),
-                        "El identificador del tutor es obligatorio."),
+            solicitarInscripcionTftRequest.getTutorId(),
                 idioma,
                 reglaRequisitosInscripcion,
                 support.expediente(alumnoId, planId),

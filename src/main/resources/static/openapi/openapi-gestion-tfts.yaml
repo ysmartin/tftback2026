@@ -271,12 +271,16 @@ components:
       name: alumnoId
       in: path
       required: true
-      schema: { type: string }
+      schema:
+        type: string
+        minLength: 1
     planId:
       name: planId
       in: path
       required: true
-      schema: { type: string }
+      schema:
+        type: string
+        minLength: 1
 
   schemas:
     Tft:
@@ -335,9 +339,12 @@ components:
       type: object
       required: [tutorId, idiomaMemoria]
       properties:
-        tutorId: { type: string }
+        tutorId:
+          type: string
+          minLength: 1
         idiomaMemoria:
           type: string
+          minLength: 1
           description: Etiqueta BCP 47 (wrapper de Locale)
           example: "es"
 
@@ -350,6 +357,7 @@ components:
           enum: [ACEPTAR, DENEGAR]
         motivo:
           type: string
+          minLength: 1
           description: Requerido si decision=DENEGAR
 
     RegistrarResolucionCoaInscripcionRequest:
@@ -367,6 +375,7 @@ components:
       properties:
         uriDocumento:
           type: string
+          minLength: 1
           description: URI interna o externa (p.ej. repositorio temporal)
         idioma:
           type: string
@@ -376,7 +385,9 @@ components:
       type: object
       required: [motivo]
       properties:
-        motivo: { type: string }
+        motivo:
+          type: string
+          minLength: 1
 
     RegistrarResolucionCoaDefensaRequest:
       type: object

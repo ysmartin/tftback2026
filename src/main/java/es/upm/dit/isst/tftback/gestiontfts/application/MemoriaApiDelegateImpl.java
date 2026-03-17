@@ -26,16 +26,11 @@ public class MemoriaApiDelegateImpl implements MemoriaApiDelegate {
             String alumnoId,
             String planId,
             DepositarMemoriaRequest depositarMemoriaRequest) {
-        RequestValidations.requireNonNull(depositarMemoriaRequest, "La memoria es obligatoria.");
         Tft tft = support.requireTft(alumnoId, planId);
         Idioma idioma = depositarMemoriaRequest.getIdioma() == null
                 ? tft.getIdiomaMemoria()
                 : support.idioma(depositarMemoriaRequest.getIdioma());
-        tft.depositarMemoria(
-                RequestValidations.requireText(
-                        depositarMemoriaRequest.getUriDocumento(),
-                        "La URI del documento es obligatoria."),
-                idioma);
+        tft.depositarMemoria(depositarMemoriaRequest.getUriDocumento(), idioma);
         tftRepository.save(tft);
         return ResponseEntity.noContent().build();
     }
@@ -45,11 +40,8 @@ public class MemoriaApiDelegateImpl implements MemoriaApiDelegate {
             String alumnoId,
             String planId,
             InvalidarMemoriaRequest invalidarMemoriaRequest) {
-        RequestValidations.requireNonNull(invalidarMemoriaRequest, "La invalidacion de memoria es obligatoria.");
         Tft tft = support.requireTft(alumnoId, planId);
-        tft.invalidarMemoria(RequestValidations.requireText(
-                invalidarMemoriaRequest.getMotivo(),
-                "El motivo de invalidacion es obligatorio."));
+        tft.invalidarMemoria(invalidarMemoriaRequest.getMotivo());
         tftRepository.save(tft);
         return ResponseEntity.noContent().build();
     }

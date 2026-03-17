@@ -30,16 +30,11 @@ public class DefensaApiDelegateImpl implements DefensaApiDelegate {
             Long convocatoriaId,
             Long sesionId,
             AnadirDefensaRequest anadirDefensaRequest) {
-        RequestValidations.requireNonNull(anadirDefensaRequest, "La defensa es obligatoria.");
         SesionDefensa sesionDefensa = support.requireSesion(convocatoriaId, sesionId);
-        TftRef tftRef = RequestValidations.requireNonNull(
-                anadirDefensaRequest.getTftRef(),
-                "La referencia al TFT es obligatoria.");
+        TftRef tftRef = anadirDefensaRequest.getTftRef();
         sesionDefensa.programarDefensa(
                 tftRef,
-                RequestValidations.requireNonNull(
-                        anadirDefensaRequest.getHoraPrevista(),
-                        "La hora prevista es obligatoria."));
+            anadirDefensaRequest.getHoraPrevista());
         // TODO validar solapes horarios y restricciones de composicion de sesion en una iteracion posterior.
         sesionDefensaRepository.saveAndFlush(sesionDefensa);
         Defensa defensa = support.requireDefensa(support.requireSesion(convocatoriaId, sesionId), tftRef);
@@ -69,7 +64,7 @@ public class DefensaApiDelegateImpl implements DefensaApiDelegate {
             Long defensaId,
             LocalTime body) {
         Defensa defensa = support.requireDefensa(support.requireSesion(convocatoriaId, sesionId), defensaId);
-        defensa.reprogramar(RequestValidations.requireNonNull(body, "La nueva hora es obligatoria."));
+        defensa.reprogramar(body);
         return ResponseEntity.ok(defensa);
     }
 }

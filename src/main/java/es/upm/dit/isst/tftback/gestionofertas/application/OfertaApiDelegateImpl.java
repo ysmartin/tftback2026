@@ -30,7 +30,6 @@ public class OfertaApiDelegateImpl implements OfertaApiDelegate {
 
     @Override
     public ResponseEntity<OfertaTft> editarOferta(Long ofertaId, EditarOfertaRequest editarOfertaRequest) {
-        RequestValidations.requireNonNull(editarOfertaRequest, "La edicion de oferta es obligatoria.");
         OfertaTft oferta = requireOferta(ofertaId);
 
         if (oferta instanceof OfertaProfesor ofertaProfesor) {
@@ -76,7 +75,6 @@ public class OfertaApiDelegateImpl implements OfertaApiDelegate {
 
     @Override
     public ResponseEntity<OfertaTft> publicarOferta(PublicarOfertaRequest publicarOfertaRequest) {
-        RequestValidations.requireNonNull(publicarOfertaRequest, "La oferta es obligatoria.");
         OfertaTft oferta = crearOferta(publicarOfertaRequest);
         ofertaRepository.save(oferta);
         return ResponseEntity
@@ -115,11 +113,9 @@ public class OfertaApiDelegateImpl implements OfertaApiDelegate {
                             "Una oferta de profesor no puede incluir campos propios de alumno.");
                 }
                 yield new OfertaProfesor(
-                        RequestValidations.requireText(request.getPlanId(), "El plan de estudios es obligatorio."),
-                        RequestValidations.requireText(
-                                request.getPublicadoPorId(),
-                                "El identificador del publicador es obligatorio."),
-                        RequestValidations.requireText(request.getTitulo(), "El titulo es obligatorio."),
+                    request.getPlanId(),
+                    request.getPublicadoPorId(),
+                    request.getTitulo(),
                         request.getTema(),
                         request.getObjetivos());
             }
@@ -129,11 +125,9 @@ public class OfertaApiDelegateImpl implements OfertaApiDelegate {
                             "Una oferta de alumno no puede incluir campos propios de profesor.");
                 }
                 yield new OfertaAlumno(
-                        RequestValidations.requireText(request.getPlanId(), "El plan de estudios es obligatorio."),
-                        RequestValidations.requireText(
-                                request.getPublicadoPorId(),
-                                "El identificador del publicador es obligatorio."),
-                        RequestValidations.requireText(request.getTitulo(), "El titulo es obligatorio."),
+                    request.getPlanId(),
+                    request.getPublicadoPorId(),
+                    request.getTitulo(),
                         request.getResumen(),
                         request.getDisponibilidad(),
                         request.getBreveCV());

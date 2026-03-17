@@ -356,17 +356,27 @@ components:
       name: profesorId
       in: path
       required: true
-      schema: { type: string }
+      schema:
+        type: string
+        minLength: 1
 
   schemas:
     TribunalNombramiento:
       type: object
       required: [presidenteId, secretarioId, vocalId, suplenteId]
       properties:
-        presidenteId: { type: string }
-        secretarioId: { type: string }
-        vocalId: { type: string }
-        suplenteId: { type: string }
+        presidenteId:
+          type: string
+          minLength: 1
+        secretarioId:
+          type: string
+          minLength: 1
+        vocalId:
+          type: string
+          minLength: 1
+        suplenteId:
+          type: string
+          minLength: 1
 
     SesionDefensa:
       type: object
@@ -414,13 +424,18 @@ components:
       properties:
         justificacion:
           type: string
+          minLength: 1
 
     TFTRef:
       type: object
       required: [alumnoId, planId]
       properties:
-        alumnoId: { type: string }
-        planId: { type: string }
+        alumnoId:
+          type: string
+          minLength: 1
+        planId:
+          type: string
+          minLength: 1
 
     Problem:
       $ref: "./common/problem-detail.yaml#/Problem"
